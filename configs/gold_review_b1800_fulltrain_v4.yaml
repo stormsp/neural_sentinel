@@ -1,0 +1,21 @@
+data:
+  labels_path: ../outputs/gold_review_b1800_fulltrain_v4/dataset.yaml
+
+training:
+  model: ../outputs/gold_review_b1800_fulltrain_v2/runs/train/weights/best.pt
+  epochs: 20
+  imgsz: 640
+  batch: 8
+  device: "0"
+  patience: 8
+
+inference:
+  conf: 0.25
+  iou: 0.45
+  save_txt: true
+  save_conf: true
+
+project:
+  name: gold_review_b1800_fulltrain_v4
+  output_dir: ../outputs/gold_review_b1800_fulltrain_v4
+  class_names: [prospective_zone]

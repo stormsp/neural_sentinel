@@ -1,0 +1,18 @@
+- name: review_default
+  render_channels: [feo_b4_b2, oh_b11_b12, pca_s1_1]
+
+- name: linear_engineered
+  render_channels: [nir_nd_red, swir1_minus_swir2, pca_s2_1]
+  auto_features:
+    enabled: true
+    bands: [nir, red, swir1, swir2]
+    pairwise_ops: [difference, normalized_difference]
+
+- name: nonlinear_engineered
+  render_channels: [swir_product_sqrt, red_nir_ratio, pca_s1_1]
+  indices:
+    - {name: feo_b4_b2, formula: "red / (blue + 1e-6)"}
+    - {name: oh_b11_b12, formula: "swir1 / (swir2 + 1e-6)"}
+    - {name: ndvi, formula: "(nir - red) / (nir + red + 1e-6)"}
+    - {name: swir_product_sqrt, formula: "sqrt(abs(swir1 * swir2))"}
+    - {name: red_nir_ratio, formula: "red / (nir + 1e-6)"}

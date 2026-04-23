@@ -1,0 +1,58 @@
+project:
+  name: russia_review_combined_25scenes_balanced_current
+  output_dir: ../outputs/russia_review_combined_25scenes_balanced_current
+  class_names: [prospective_zone]
+data:
+  raster_path: ../data/raw/kola/sentinel2_stack_20240903_36wwa.tif
+  labels_path: ../data/raw/kola/deposits.geojson
+  raster_band_map:
+    blue: 1
+    green: 2
+    red: 3
+    nir: 4
+    swir1: 5
+    swir2: 6
+    rededge1: 7
+    nir_narrow: 8
+  label_filter:
+    field: commodity
+    allowed_values: []
+preprocessing:
+  tile_size: 640
+  stride: 512
+  nodata_threshold: 0.4
+  normalize_to_uint8: true
+  render_channels: [feo_b4_b2, oh_b11_b12, pca_s1_1]
+  compute_pca: false
+  pca_components: 3
+  export_preview_rgb: true
+  indices:
+    - {name: feo_b4_b2, formula: "red / (blue + 1e-6)"}
+    - {name: oh_b11_b12, formula: "swir1 / (swir2 + 1e-6)"}
+    - {name: ndvi, formula: "(nir - red) / (nir + red + 1e-6)"}
+  pca_feature_sets:
+    - {name: sentinel_review_set1, prefix: pca_s1, bands: [green, rededge1, nir_narrow, swir1], n_components: 3}
+    - {name: sentinel_review_set2, prefix: pca_s2, bands: [green, nir, swir1, swir2], n_components: 3}
+labels:
+  source_crs: "+proj=longlat +datum=WGS84 +no_defs +type=crs"
+  target_class_id: 0
+  point_buffer_meters: 1200
+  min_bbox_pixels: 8
+  min_intersection_area_ratio: 0.03
+  train_split: 0.8
+  val_split: 0.1
+  test_split: 0.1
+  random_seed: 42
+training:
+  model: ../outputs/russia_review_combined_25scenes_balanced_current/runs/train2/weights/best.pt
+  epochs: 80
+  imgsz: 640
+  batch: 8
+  device: "0"
+  patience: 20
+inference:
+  conf: 0.491
+  iou: 0.45
+  augment: false
+  save_txt: true
+  save_conf: true

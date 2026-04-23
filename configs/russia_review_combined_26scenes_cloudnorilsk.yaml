@@ -1,0 +1,31 @@
+project:
+  name: russia_review_combined_26scenes_cloudnorilsk
+  output_dir: ../outputs/russia_review_combined_26scenes_cloudnorilsk
+  class_names: [prospective_zone]
+data:
+  raster_path: ../outputs/russia_review_combined_26scenes_cloudnorilsk/dataset.yaml
+preprocessing:
+  tile_size: 640
+  stride: 512
+  nodata_threshold: 0.4
+  normalize_to_uint8: true
+  render_channels: [feo_b4_b2, oh_b11_b12, pca_s1_1]
+  compute_pca: false
+  pca_components: 3
+labels:
+  train_split: 0.8
+  val_split: 0.1
+  test_split: 0.1
+  random_seed: 42
+training:
+  model: ../outputs/russia_review_combined_25scenes_balanced/runs/train/weights/best.pt
+  epochs: 80
+  imgsz: 640
+  batch: 8
+  device: "0"
+  patience: 20
+inference:
+  conf: 0.25
+  iou: 0.45
+  save_txt: true
+  save_conf: true

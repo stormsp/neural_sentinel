@@ -1,0 +1,72 @@
+data:
+  label_filter:
+    field: commodity
+    allowed_values: []
+  labels_path: ../data/raw/gold_blindtest/gold_anomalies_eval.geojson
+  raster_path: ../data/raw/gold_blindtest/sentinel2_stack_east61_20250922_56vmn.tif
+  raster_band_map:
+    blue: 1
+    green: 2
+    red: 3
+    nir: 4
+    swir1: 5
+    swir2: 6
+    rededge1: 7
+    nir_narrow: 8
+    scl: 9
+
+preprocessing:
+  tile_size: 640
+  stride: 512
+  nodata_threshold: 0.4
+  compute_pca: false
+  pca_components: 3
+  normalize_to_uint8: true
+  export_preview_rgb: true
+  cloud_mask:
+    feature_name: scl
+    source_band_name: scl
+    exclude_values: [3, 8, 9, 10, 11]
+    max_fraction_per_scene: 0.98
+    max_fraction_per_tile: 0.35
+  indices:
+    - name: feo_b4_b2
+      formula: red / (blue + 1e-6)
+    - name: oh_b11_b12
+      formula: swir1 / (swir2 + 1e-6)
+  pca_feature_sets:
+    - name: sentinel_dpca_set
+      prefix: pca_dpca
+      bands: [blue, nir_narrow, swir1, swir2]
+      n_components: 3
+  render_channels: [pca_dpca_1, pca_dpca_2, oh_b11_b12]
+
+labels:
+  source_crs: "+proj=longlat +datum=WGS84 +no_defs +type=crs"
+  point_buffer_meters: 1800
+  min_bbox_pixels: 8
+  min_intersection_area_ratio: 0.03
+  target_class_id: 0
+  train_split: 0.8
+  val_split: 0.1
+  test_split: 0.1
+  random_seed: 42
+
+training:
+  model: ../outputs/gold_review_b1800_fulltrain/runs/train2/weights/best.pt
+  epochs: 20
+  imgsz: 640
+  batch: 8
+  device: "0"
+  patience: 8
+
+inference:
+  conf: 0.25
+  iou: 0.45
+  save_txt: true
+  save_conf: true
+
+project:
+  name: gold_dpca_b1800_full_east61_20250922
+  output_dir: ../outputs/gold_dpca_b1800_full_east61_20250922
+  class_names: [prospective_zone]

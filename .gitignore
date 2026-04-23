@@ -1,0 +1,47 @@
+# Python / IDE
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.idea/
+
+# Local logs and temporary files
+*.log
+*.tmp
+*.bak
+streamlit_smoke.*.log
+
+# Large remote sensing inputs and generated outputs
+data/
+outputs/
+Photos/
+presentation_assets/
+*.SAFE/
+*.tif
+*.tiff
+*.jp2
+*.vrt
+*.SAFE.zip
+*.zip
+*.7z
+*.rar
+
+# Model weights and training artifacts
+*.pt
+*.pth
+*.onnx
+*.engine
+
+# Generated office/report files
+Word/
+*.docx
+*.xlsx
+*.pptx
+
+# Local config/output scratch
+configs/outputs/

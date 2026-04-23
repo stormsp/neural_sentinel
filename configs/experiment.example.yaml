@@ -1,0 +1,125 @@
+project:
+  name: "kola_mineral_yolo"
+  output_dir: "outputs/kola_run"
+  class_names:
+    - "prospective_zone"
+
+data:
+  raster_path: "data/raw/scene.tif"
+  labels_path: "data/raw/deposits.geojson"
+  raster_band_map:
+    blue: 1
+    green: 2
+    red: 3
+    nir: 4
+    swir1: 5
+    swir2: 6
+    rededge1: 7
+    nir_narrow: 8
+  label_filter:
+    field: "commodity"
+    allowed_values: []
+
+preprocessing:
+  tile_size: 640
+  stride: 512
+  nodata_threshold: 0.4
+  normalize_to_uint8: true
+  cloud_mask:
+    source_band_name: "scl"
+    feature_name: "scl"
+    exclude_values: [3, 8, 9, 10, 11]
+    max_fraction_per_tile: 0.15
+    max_fraction_per_scene: 0.25
+  auto_features:
+    enabled: true
+    bands: [blue, green, red, nir, swir1, swir2]
+    pairwise_ops: [sum, difference, ratio, product, normalized_difference]
+    unary_ops: [sqrt_abs, log1p_abs]
+    epsilon: 1.0e-6
+  render_channels:
+    - feo_b4_b2
+    - oh_b11_b12
+    - pca_s1_1
+  compute_pca: false
+  pca_components: 3
+  export_preview_rgb: true
+  indices:
+    - name: ndvi
+      formula: "(nir - red) / (nir + red + 1e-6)"
+    - name: feo_b4_b2
+      formula: "red / (blue + 1e-6)"
+    - name: oh_b11_b12
+      formula: "swir1 / (swir2 + 1e-6)"
+    - name: b8a_div_b11
+      formula: "nir_narrow / (swir1 + 1e-6)"
+    - name: rg_sum_div_nir
+      formula: "(red + green) / (nir + 1e-6)"
+    - name: swir_diff
+      formula: "swir1 - swir2"
+    - name: swir_prod_sqrt
+      formula: "sqrt(abs(swir1 * swir2))"
+    - name: red_nir_ratio
+      formula: "(red - nir) / (red + nir + 1e-6)"
+  pca_feature_sets:
+    - name: sentinel_review_set1
+      prefix: pca_s1
+      bands: [green, rededge1, nir_narrow, swir1]
+      n_components: 3
+    - name: sentinel_review_set2
+      prefix: pca_s2
+      bands: [green, nir, swir1, swir2]
+      n_components: 3
+    - name: sentinel_dpca_set
+      prefix: pca_dpca
+      bands: [blue, nir_narrow, swir1, swir2]
+      n_components: 3
+  feature_benchmark:
+    render_channel_sets:
+      - name: "review_default"
+        render_channels: [feo_b4_b2, oh_b11_b12, pca_s1_1]
+      - name: "geology_rgb_12_11_2"
+        render_channels: [swir2, swir1, blue]
+      - name: "dpca_2_8a_11_12"
+        render_channels: [pca_dpca_1, pca_dpca_2, oh_b11_b12]
+      - name: "sabins_like_s2"
+        render_channels: [oh_b11_b12, feo_b4_b2, b8a_div_b11]
+      - name: "vegetation_masked_geology"
+        render_channels: [feo_b4_b2, oh_b11_b12, ndvi]
+      - name: "spectral_linear"
+        render_channels: [rg_sum_div_nir, swir_diff, pca_s2_1]
+      - name: "nonlinear_combo"
+        render_channels: [swir_prod_sqrt, red_nir_ratio, pca_s1_1]
+
+labels:
+  source_crs: null
+  target_class_id: 0
+  point_buffer_meters: 800
+  min_bbox_pixels: 8
+  min_intersection_area_ratio: 0.03
+  train_split: 0.8
+  val_split: 0.1
+  test_split: 0.1
+  random_seed: 42
+
+training:
+  model: "yolov8n.pt"
+  epochs: 100
+  imgsz: 640
+  batch: 8
+  device: "cpu"
+  patience: 20
+  overrides:
+    fliplr: 0.5
+    flipud: 0.1
+    translate: 0.05
+    scale: 0.2
+    degrees: 10.0
+    mosaic: 0.5
+
+inference:
+  conf: 0.25
+  iou: 0.45
+  augment: false
+  save_txt: true
+  save_conf: true

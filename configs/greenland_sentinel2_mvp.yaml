@@ -1,0 +1,68 @@
+project:
+  name: "greenland_sentinel2_mvp"
+  output_dir: "../outputs/greenland_sentinel2_mvp"
+  class_names:
+    - "prospective_zone"
+
+data:
+  raster_path: "../data/raw/greenland/sentinel2_stack.tif"
+  labels_path: "../data/raw/greenland/deposits.geojson"
+  raster_band_map:
+    blue: 1
+    green: 2
+    red: 3
+    nir: 4
+    swir1: 5
+    swir2: 6
+  label_filter:
+    field: "commodity"
+    allowed_values: []
+
+preprocessing:
+  tile_size: 640
+  stride: 512
+  nodata_threshold: 0.4
+  normalize_to_uint8: true
+  render_channels:
+    - iron_oxide
+    - clay_swir
+    - pca_1
+  compute_pca: true
+  pca_components: 3
+  export_preview_rgb: true
+  indices:
+    - name: ndvi
+      formula: "(nir - red) / (nir + red + 1e-6)"
+    - name: ndmi
+      formula: "(nir - swir1) / (nir + swir1 + 1e-6)"
+    - name: iron_oxide
+      formula: "red / (blue + 1e-6)"
+    - name: ferric_ratio
+      formula: "swir1 / (nir + 1e-6)"
+    - name: clay_swir
+      formula: "swir1 / (swir2 + 1e-6)"
+
+labels:
+  source_crs: "+proj=longlat +datum=WGS84 +no_defs +type=crs"
+  target_class_id: 0
+  point_buffer_meters: 300
+  min_bbox_pixels: 12
+  min_intersection_area_ratio: 0.05
+  train_split: 0.8
+  val_split: 0.1
+  test_split: 0.1
+  random_seed: 42
+
+training:
+  model: "yolov8n.pt"
+  epochs: 80
+  imgsz: 640
+  batch: 8
+  device: "cpu"
+  patience: 15
+
+inference:
+  conf: 0.25
+  iou: 0.45
+  save_txt: true
+  save_conf: true
